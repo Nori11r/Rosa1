@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>люблю тебя 🌸</title>
+<meta name="claude:search" content="Анимированная открытка «люблю тебя»: розовый цветок из букв постепенно распускается, вращается и рассыпается на частицы. Внизу окно с бегущим кодом. Тап начинает анимацию заново.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#c9c9cf}
+h1{font:400 17px system-ui,sans-serif;margin:6vh 0 0;height:24px}
+h1 i{font-style:normal;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+canvas{flex:1;min-height:0;width:100%;max-width:520px}
+.w{width:calc(100% - 16px);max-width:504px;height:24vh;margin-bottom:8px;background:#0d0f12;border:1px solid #23262c;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.t{padding:10px 12px;font-size:12px;color:#777;border-bottom:1px solid #1d2025;white-space:nowrap}
+.t b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+pre{margin:0;font:11px/18px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;flex:1}
+pre div{padding-left:8px;white-space:pre}
+pre div.on{background:#1b1f27}
+pre s{text-decoration:none;color:#555;display:inline-block;width:24px}
+.k{color:#ff6b9d}.n{color:#e6b673}.q{color:#9ecb8f}
+</style>
+</head>
+<body>
+<h1><span id="h"></span><i>|</i></h1>
+<canvas id="c"></canvas>
+<div class="w">
+<div class="t"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b><b style="background:#28c840"></b> bloom.py — main()</div>
+<pre id="p"></pre>
+</div>
+<script>
+const SRC=`import math
+
+WORD = "люблю*тебя:"
+LAYERS = [(3, .30), (4, .42), (5, .55), (5, .67), (6, .80), (7, .95)]
+
+def petal(layer, i, u, v, bloom):
+    k, length = LAYERS[layer]
+    phi = 2 * math.pi * i / k + layer * 0.7
+    tilt = mix(0.06, 0.30 + layer * 0.23, ease(bloom))
+    width = length * math.sin(math.pi * u) ** 0.5
+    return rotate(phi, along(u * length, tilt), v * width)
+
+def shade(normal, light=(-0.45, -0.70, 0.55)):
+    diffuse = max(0.0, dot(normal, light))
+    rim = (1 - abs(normal.z)) ** 2 * 0.35
+    return 0.10 + 0.78 * diffuse + rim
+
+def render(screen, t):
+    bloom = ease((t - 0.7) / 4.3)
+    for layer, (k, _) in enumerate(LAYERS):
+        for i in range(k):
+            for u, v in grid(16, 13):
+                x, y, depth = project(petal(layer, i, u, v, bloom))
+                screen.put(x, y, WORD[(x + y * 3) % len(WORD)])
+
+def main():
+    screen = Screen(title="люблю тебя")
+    while screen.open:
+        render(screen, screen.time % 15)
+        screen.flip(fps=60)`.split('\n');
+const $=id=>document.getElementById(id);
+$('p').innerHTML=SRC.map((l,i)=>`<div><s>${i+1}</s>${l.replace(/("[^"]*")|\b(import|def|return|for|in|while)\b|\b(\d+\.?\d*)\b/g,(m,q,k,n)=>`<span class="${q?'q':k?'k':'n'}">${m}</span>`)||' '}</div>`).join('');
+const c=$('c'),g=c.getContext('2d'),glow=document.createElement('canvas'),gg=glow.getContext('2d');
+const WORD="люблю*тебя:",LAYERS=[[3,.48,.22,.6,0],[3,.66,.4,.66,1],[4,.86,.62,.64,.3],[5,1.04,.88,.56,.9],[5,1.2,1.14,.58,.27]];
+const CW=5.6,CH=7.6;let W,H,d,start=performance.now(),parts=null,last=start,line=-1;
+function size(){d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;glow.width=W/5|0||1;glow.height=H/5|0||1}
+addEventListener('resize',size);size();
+addEventListener('pointerdown',()=>{start=performance.now();parts=null});
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+const map=document.createElement('canvas'),m=map.getContext('2d',{willReadFrequently:true});
+function flower(t){
+  const all=ease((t-.8)/5),grow=ease(t/1.8),yaw=t*.4,cw=Math.min(W,H)*.0116,ch=cw*1.45;
+  const S=Math.min(W*.41,H*.46)*(.4+.6*grow),P=1.25-.6*all,cp=Math.cos(P),sp=Math.sin(P),list=[];
+  const rnd=n=>{const x=Math.sin(n*91.7)*4375.5;return x-Math.floor(x)-.5};
+  let id=0;
+  LAYERS.forEach(([k,len0,open,wide,off],L)=>{
+    const bl=ease((t-.8-(4-L)*.55)/3);
+    for(let i=0;i<k;i++){
+      id++;
+      const len=len0*(1+rnd(id)*.16),a=6.283*(i+rnd(id+40)*.3)/k+off+yaw,ca=Math.cos(a),sa=Math.sin(a),N=10,prof=[[0,0]];
+      for(let j=1;j<=N;j++){
+        const u=(j-.5)/N,shut=.75-1.35*u,wideOpen=open+rnd(id+7)*.14+(.45-u)*.95+Math.pow(u,5)*.75,th=shut+(wideOpen-shut)*bl;
+        const [r,y]=prof[j-1];prof.push([r+Math.sin(th)*len/N,y+Math.cos(th)*len/N]);
+      }
+      const pt=(j,v)=>{
+        const u=j/N,w=len*wide*Math.pow(Math.sin(Math.PI*(.07+u*(.86-.07*v*v*v*v))),.5)*(.75+.25*bl);
+        const edge=Math.pow(u,4)*(Math.sin(v*7+id*3)*.035-v*v*.1);
+        const h=v*w,r=prof[j][0]-v*v*w*.22*u+edge*.5,y=prof[j][1]+v*v*w*.5+edge;
+        const X=r*ca-h*sa,Z=r*sa+h*ca,D=y*cp+Z*sp;
+        return [X,y*sp-Z*cp,D];
+      };
+      const g2=[];
+      for(let j=0;j<=N;j++){const row=[];for(let q=-4;q<=4;q++)row.push(pt(j,q/4));g2.push(row)}
+      list.push({g2,z:g2[6][4][2]-L*.2,L,id});
+    }
+  });
+  list.sort((p,q)=>p.z-q.z);
+  const cols=Math.ceil(W/cw),rows=Math.ceil(H/ch);
+  if(map.width!==cols||map.height!==rows){map.width=cols;map.height=rows}
+  m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,cols,rows);m.setTransform(1/cw,0,0,1/ch,0,0);
+  const scr=q=>[W/2+q[0]*S,H*.53-(q[1]-.28)*S];
+  const path=pts=>{m.beginPath();pts.forEach((q,j)=>{const [x,y]=scr(q);j?m.lineTo(x,y):m.moveTo(x,y)});m.closePath()};
+  for(const o of list){
+    const G=o.g2,N=G.length-1;
+    path([...G.map(r=>r[0]),...G[N],...G.map(r=>r[8]).reverse()]);
+    m.strokeStyle='#000';m.lineWidth=cw*3;m.stroke();
+    const quads=[];
+    for(let j=0;j<N;j++)for(let q=0;q<8;q++){
+      const A=G[j][q],B=G[j+1][q],C=G[j+1][q+1],D=G[j][q+1];
+      const e=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],f=[D[0]-B[0],D[1]-B[1],D[2]-B[2]];
+      let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];
+      const len=(Math.hypot(...n)||1)*(n[2]<0?-1:1);n=n.map(x=>x/len);
+      quads.push({p:[A,B,C,D],z:A[2]+C[2],n,u:(j+.5)/N});
+    }
+    quads.sort((p,q)=>p.z-q.z);
+    for(const k of quads){
+      const lit=Math.max(0,k.n[0]*-.6+k.n[1]*.55+k.n[2]*.58),depth=.3+.7*Math.pow(k.u,.8);
+      const l=clamp((.26+.9*Math.pow(lit,1.6))*depth*(o.L<2?.8:1)+Math.pow(k.u,6)*.3),w=clamp((l-.55)*2.4);
+      m.fillStyle=m.strokeStyle=`rgb(${35+220*clamp(l*1.45)|0},${2+55*l*l+185*w|0},${18+95*l+135*w|0})`;
+      path(k.p);m.fill();m.lineWidth=1;m.stroke();
+    }
+  }
+  const px=m.getImageData(0,0,cols,rows).data,out=[];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=(y*cols+x)*4;
+    if(px[i+3]<140||px[i]<30)continue;
+    out.push({x:x*cw,y:y*ch,col:`rgb(${px[i]},${px[i+1]},${px[i+2]})`,ch:WORD[(x+y*3)%WORD.length]});
+  }
+  return out;
+}
+function frame(now){
+  let t=(now-start)/1000;const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(t>15){start=now;t=0;parts=null}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  g.font=`bold ${Math.min(W,H)*.0192}px ui-monospace,Menlo,monospace`;g.textAlign='center';g.textBaseline='middle';
+  let list;
+  if(t<10.6){list=flower(t);parts=null}
+  else{
+    parts=parts||flower(10.6).map(p=>{const a=Math.random()*6.283,s=8+Math.random()*45;return{...p,vx:Math.cos(a)*s,vy:Math.sin(a)*s-10,f:Math.random()*6}});
+    for(const p of parts){p.x+=p.vx*dt;p.y+=(p.vy+Math.sin(t*3+p.f)*18)*dt}
+    list=parts;
+  }
+  g.globalAlpha=t<10.6?1:clamp((15-t)/3);
+  for(const p of list){g.fillStyle=p.col;g.fillText(p.ch,p.x,p.y)}
+  if(t>2&&t<10.6){g.fillStyle='#ffd86b';g.beginPath();g.arc(W/2,H*.53-Math.min(W,H)*.07,2,0,7);g.fill()}
+  gg.clearRect(0,0,glow.width,glow.height);gg.drawImage(c,0,0,glow.width,glow.height);
+  g.globalCompositeOperation='lighter';g.globalAlpha=.5;g.drawImage(glow,0,0,W,H);
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  const head="люблю тебя".slice(0,Math.max(0,(t-1)*9|0));
+  if($('h').textContent!==head)$('h').textContent=head;
+  const n=Math.min(SRC.length-1,t/15*SRC.length|0);
+  if(n!==line){const rows=$('p').children;if(rows[line])rows[line].className='';rows[n].className='on';$('p').scrollTop=(n-3)*18;line=n}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
